@@ -1,0 +1,63 @@
+<!-- templates/harvest/record_form.html -->
+{% extends "base.html" %}
+
+{% block title %}収穫記録登録{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-basket"></i> 収穫記録登録</h2>
+    <a href="{% url 'harvest_dashboard' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 戻る
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">収穫日 <span class="text-danger">*</span></label>
+                    <input type="date" name="date" class="form-control" value="{{ today }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">エリア <span class="text-danger">*</span></label>
+                    <select name="area" class="form-select" required>
+                        {% for area in areas %}
+                        <option value="{{ area.pk }}">{{ area.name }}（{{ area.get_area_type_display }}）</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">収穫量(kg) <span class="text-danger">*</span></label>
+                    <input type="number" name="total_kg" class="form-control" step="0.1" min="0" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">担当者</label>
+                    <select name="staff" class="form-select">
+                        <option value="">-- 未設定 --</option>
+                        {% for staff in staffs %}
+                        <option value="{{ staff.pk }}">{{ staff.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">本日の解放エリア数</label>
+                    <select name="open_area_count" class="form-select">
+                        <option value="1">1エリア（平日）</option>
+                        <option value="2">2エリア（土日）</option>
+                        <option value="3">3エリア（土日・繁忙期）</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">備考</label>
+                    <input type="text" name="note" class="form-control">
+                </div>
+            </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-danger btn-lg">登録する</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

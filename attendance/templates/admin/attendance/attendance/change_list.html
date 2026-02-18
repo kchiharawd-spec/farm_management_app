@@ -1,0 +1,31 @@
+<!-- attendance/templates/admin/attendance/attendance/change_list.html -->
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+{{ block.super }}
+{% endblock %}
+
+{% block result_list %}
+{% if monthly_summary %}
+<h2 style="margin-top: 20px;">📊 月次勤務時間集計</h2>
+<table style="width:100%; border-collapse: collapse; margin-bottom: 30px;">
+    <thead>
+        <tr style="background-color: #417690; color: white;">
+            <th style="padding: 8px; text-align: left;">月</th>
+            <th style="padding: 8px; text-align: left;">スタッフ</th>
+            <th style="padding: 8px; text-align: left;">合計勤務時間</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in monthly_summary %}
+        <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 8px;">{{ row.month }}</td>
+            <td style="padding: 8px;">{{ row.username }}</td>
+            <td style="padding: 8px; color: #5cb85c; font-weight: bold;">{{ row.total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{{ block.super }}
+{% endblock %}

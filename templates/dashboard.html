@@ -1,0 +1,126 @@
+<!-- templates/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}ダッシュボード{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">🍓 ダッシュボード</h2>
+<p class="text-muted">{{ today }}</p>
+
+<!-- サマリーカード -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-hourglass"></i> 仮予約</h6>
+                <h2 class="card-text">{{ pending_count }}件</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-check-circle"></i> 確定</h6>
+                <h2 class="card-text">{{ confirmed_count }}件</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-x-circle"></i> キャンセル</h6>
+                <h2 class="card-text">{{ cancelled_count }}件</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-people"></i> 本日の出勤</h6>
+                <h2 class="card-text">{{ today_attendances.count }}人</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 今日の予約一覧 -->
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-calendar-check"></i> 本日の予約</h5>
+    </div>
+    <div class="card-body">
+        {% if today_reservations %}
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>時間</th>
+                    <th>顧客名</th>
+                    <th>人数</th>
+                    <th>ステータス</th>
+                    <th>担当</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in today_reservations %}
+                <tr>
+                    <td>{{ r.visit_time }}</td>
+                    <td>{{ r.customer.name }}</td>
+                    <td>{{ r.num_people }}名</td>
+                    <td>
+                        {% if r.status == 'pending' %}
+                            <span class="badge bg-warning">仮予約</span>
+                        {% elif r.status == 'confirmed' %}
+                            <span class="badge bg-success">確定</span>
+                        {% else %}
+                            <span class="badge bg-danger">キャンセル</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r.staff.username|default:'-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">本日の予約はありません。</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 本日の出勤者 -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-clock"></i> 本日の出勤状況</h5>
+    </div>
+    <div class="card-body">
+        {% if today_attendances %}
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>スタッフ</th>
+                    <th>出勤時間</th>
+                    <th>退勤時間</th>
+                    <th>ステータス</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in today_attendances %}
+                <tr>
+                    <td>{{ a.staff.username }}</td>
+                    <td>{{ a.clock_in|default:'-' }}</td>
+                    <td>{{ a.clock_out|default:'-' }}</td>
+                    <td>
+                        <span class="badge bg-{{ a.display_status_badge }}">
+                            {{ a.display_status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">本日の出勤記録はありません。</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

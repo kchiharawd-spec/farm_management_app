@@ -1,0 +1,137 @@
+<!-- templates/harvest/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}収穫・在庫管理{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-basket"></i> 収穫・在庫管理</h2>
+    <a href="{% url 'harvest_record_create' %}" class="btn btn-danger">
+        <i class="bi bi-plus-circle"></i> 収穫記録を登録
+    </a>
+</div>
+
+<!-- サマリーカード -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-basket"></i> 本日の収穫量</h6>
+                <h2 class="card-text">{{ total_kg }}kg</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-people"></i> 予約可能人数目安</h6>
+                <h2 class="card-text">
+                    {% if today_plan %}{{ today_plan.estimated_capacity }}人{% else %}--{% endif %}
+                </h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-calendar-check"></i> 本日の予約人数</h6>
+                <h2 class="card-text">{{ today_reservations_count }}人</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white {% if today_plan and today_reservations_count <= today_plan.estimated_capacity %}bg-success{% else %}bg-danger{% endif %}">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-bar-chart"></i> 残り受付可能</h6>
+                <h2 class="card-text">
+                    {% if today_plan %}
+                        {{ today_plan.estimated_capacity|add:today_reservations_count|add:"-"|add:today_reservations_count }}
+                        {% with remaining=today_plan.estimated_capacity|add:"-0" %}
+                        {{ today_plan.estimated_capacity }}－{{ today_reservations_count }}人
+                        {% endwith %}
+                    {% else %}--{% endif %}
+                </h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- パック数予測 -->
+{% if pack_estimate %}
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-box-seam"></i> 本日のパック数予測（直売用）</h5>
+    </div>
+    <div class="card-body">
+        <div class="row text-center">
+            {% if pack_estimate.large %}
+            <div class="col-md-4">
+                <div class="card border-danger">
+                    <div class="card-body">
+                        <h6 class="text-muted">大玉パック（{{ pack_estimate.large.weight_g }}g）</h6>
+                        <h2 class="text-danger">{{ pack_estimate.large.count }}パック</h2>
+                        <p class="text-muted mb-0">¥{{ pack_estimate.large.price }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% if pack_estimate.medium %}
+            <div class="col-md-4">
+                <div class="card border-warning">
+                    <div class="card-body">
+                        <h6 class="text-muted">中玉パック（{{ pack_estimate.medium.weight_g }}g）</h6>
+                        <h2 class="text-warning">{{ pack_estimate.medium.count }}パック</h2>
+                        <p class="text-muted mb-0">¥{{ pack_estimate.medium.price }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% if pack_estimate.small %}
+            <div class="col-md-4">
+                <div class="card border-success">
+                    <div class="card-body">
+                        <h6 class="text-muted">小玉パック（{{ pack_estimate.small.weight_g }}g）</h6>
+                        <h2 class="text-success">{{ pack_estimate.small.count }}パック</h2>
+                        <p class="text-muted mb-0">¥{{ pack_estimate.small.price }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- 本日の収穫記録 -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-list-ul"></i> 本日の収穫記録</h5>
+    </div>
+    <div class="card-body">
+        {% if today_harvests %}
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>エリア</th>
+                    <th>収穫量</th>
+                    <th>担当者</th>
+                    <th>備考</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in today_harvests %}
+                <tr>
+                    <td>{{ h.area }}</td>
+                    <td>{{ h.total_kg }}kg</td>
+                    <td>{{ h.staff.username|default:'-' }}</td>
+                    <td>{{ h.note|default:'-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">本日の収穫記録はありません。</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

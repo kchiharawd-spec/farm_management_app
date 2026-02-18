@@ -1,0 +1,138 @@
+<!-- templates/reservations/form.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-plus"></i> {{ title }}</h2>
+    <a href="{% url 'reservation_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 一覧に戻る
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <form method="post" id="reservationForm">
+            {% csrf_token %}
+            <input type="hidden" name="customer_id" id="customerId">
+
+            <!-- 顧客検索 -->
+            <h5 class="mb-3 text-danger"><i class="bi bi-person-search"></i> 顧客情報</h5>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">電話番号で検索</label>
+                    <div class="input-group">
+                        <input type="text" id="searchPhone" class="form-control" placeholder="例：090-1234-5678">
+                        <button type="button" class="btn btn-outline-secondary" id="searchBtn">
+                            <i class="bi bi-search"></i> 検索
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 検索結果メッセージ -->
+            <div id="searchResult" class="mb-3" style="display:none;"></div>
+
+            <!-- 顧客情報入力 -->
+            <div class="row" id="customerFields">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">氏名 <span class="text-danger">*</span></label>
+                    <input type="text" name="name" id="customerName" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">電話番号 <span class="text-danger">*</span></label>
+                    <input type="text" name="phone" id="customerPhone" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">メールアドレス</label>
+                    <input type="email" name="email" id="customerEmail" class="form-control">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">顧客メモ</label>
+                    <input type="text" name="customer_note" id="customerNote" class="form-control">
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- 予約情報 -->
+            <h5 class="mb-3 text-danger"><i class="bi bi-calendar-check"></i> 予約情報</h5>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">来園日 <span class="text-danger">*</span></label>
+                    <input type="date" name="visit_date" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">来園時間 <span class="text-danger">*</span></label>
+                    <input type="time" name="visit_time" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">人数 <span class="text-danger">*</span></label>
+                    <input type="number" name="num_people" class="form-control" min="1" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">担当スタッフ</label>
+                    <select name="staff" class="form-select">
+                        <option value="">-- 未割当 --</option>
+                        {% for staff in staffs %}
+                        <option value="{{ staff.pk }}">{{ staff.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">ステータス</label>
+                    <select name="status" class="form-select">
+                        <option value="pending">仮予約</option>
+                        <option value="confirmed">確定</option>
+                        <option value="cancelled">キャンセル</option>
+                    </select>
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label">備考</label>
+                    <textarea name="note" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-danger btn-lg">保存する</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('searchBtn').addEventListener('click', function() {
+    const phone = document.getElementById('searchPhone').value.trim();
+    if (!phone) return;
+
+    fetch(`/reservations/customer/search/?phone=${encodeURIComponent(phone)}`)
+        .then(res => res.json())
+        .then(data => {
+            const resultDiv = document.getElementById('searchResult');
+            resultDiv.style.display = 'block';
+
+            if (data.found) {
+                // 既存顧客が見つかった場合
+                document.getElementById('customerId').value = data.id;
+                document.getElementById('customerName').value = data.name;
+                document.getElementById('customerPhone').value = data.phone;
+                document.getElementById('customerEmail').value = data.email;
+                document.getElementById('customerNote').value = data.note;
+                resultDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i> 既存顧客が見つかりました：<strong>${data.name}</strong>様
+                    </div>`;
+            } else {
+                // 見つからない場合
+                document.getElementById('customerId').value = '';
+                document.getElementById('customerPhone').value = phone;
+                resultDiv.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-circle"></i> 該当する顧客が見つかりません。新規顧客として登録します。
+                    </div>`;
+            }
+        });
+});
+</script>
+{% endblock %}
