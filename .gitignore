@@ -1,0 +1,20 @@
+# 仮想環境
+venv/
+
+# データベース
+db.sqlite3
+
+# Pythonキャッシュ
+__pycache__/
+*.pyc
+*.pyo
+
+# 環境変数
+.env
+
+# VSCode設定
+.vscode/
+
+# OS系
+.DS_Store
+Thumbs.db
